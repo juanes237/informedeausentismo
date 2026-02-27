@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Informe SST — Ausentismo Laboral 2025</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@300;400;600;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface2: #f0ede6;
+  --ink: #1a1512;
+  --ink2: #4a4340;
+  --muted: #8c8078;
+  --accent: #c84b1a;
+  --accent2: #2a6b4f;
+  --accent3: #1a4a7a;
+  --accent4: #7a4a1a;
+  --border: #e0d8cc;
+  --warn: #e07a1a;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem;
+}
+
+/* ─── HEADER ─── */
+.header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  border-bottom: 3px solid var(--ink);
+  padding-bottom: 1.5rem;
+  margin-bottom: 2rem;
+  animation: fadeIn 0.6s ease;
+}
+
+.header h1 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.header-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 0.4rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.header-meta {
+  text-align: right;
+}
+
+.meta-badge {
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.25rem 0.7rem;
+  border-radius: 2px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: inline-block;
+  margin-bottom: 0.4rem;
+}
+
+.meta-date {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* ─── SECTION HEADERS ─── */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 2rem 0 1rem;
+}
+
+.section-num {
+  font-family: 'Fraunces', serif;
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: var(--border);
+  line-height: 1;
+  min-width: 2.5rem;
+}
+
+.section-title {
+  font-family: 'Fraunces', serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--ink);
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 0.15rem;
+}
+
+/* ─── KPI ROW ─── */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+  animation: fadeUp 0.5s ease;
+}
+
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  padding: 1.1rem 1.2rem;
+  border-radius: 4px;
+  transition: box-shadow 0.2s;
+}
+
+.kpi:nth-child(2) { border-top-color: var(--accent2); }
+.kpi:nth-child(3) { border-top-color: var(--accent3); }
+.kpi:nth-child(4) { border-top-color: var(--accent4); }
+.kpi:nth-child(5) { border-top-color: var(--warn); }
+
+.kpi:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+
+.kpi-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+
+.kpi-val {
+  font-family: 'Fraunces', serif;
+  font-size: 2.2rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.kpi-note {
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-top: 0.3rem;
+}
+
+/* ─── GRID LAYOUTS ─── */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+  margin-bottom: 1.2rem;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1.2rem;
+  margin-bottom: 1.2rem;
+}
+
+.grid-2-1 {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1.2rem;
+  margin-bottom: 1.2rem;
+}
+
+.span2 { grid-column: span 2; }
+
+/* ─── CHART CARDS ─── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1.3rem;
+  animation: fadeUp 0.6s ease both;
+  transition: box-shadow 0.2s;
+}
+
+.card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.07); }
+
+.card-title {
+  font-family: 'Fraunces', serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.2rem;
+}
+
+.card-sub {
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+/* ─── BODY SEGMENTS VISUAL ─── */
+.body-viz {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.body-figure {
+  flex: 0 0 120px;
+  position: relative;
+}
+
+.body-svg { width: 100%; }
+
+.segment-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.55rem;
+}
+
+.seg-label { font-size: 0.72rem; color: var(--ink2); width: 130px; flex-shrink: 0; }
+.seg-track { flex: 1; height: 18px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+
+.seg-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 1s ease;
+  display: flex;
+  align-items: center;
+  padding-left: 0.4rem;
+}
+
+.seg-count { font-size: 0.65rem; font-weight: 600; color: #fff; white-space: nowrap; }
+
+/* ─── COST TABLE ─── */
+.cost-breakdown {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+  margin-top: 0.5rem;
+}
+
+.cost-item {
+  background: var(--surface2);
+  border-radius: 4px;
+  padding: 0.8rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.cost-item-label { font-size: 0.68rem; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+.cost-item-val { font-family: 'Fraunces', serif; font-size: 1.4rem; font-weight: 700; color: var(--ink); }
+.cost-item-sub { font-size: 0.68rem; color: var(--muted); }
+
+.cost-total {
+  background: var(--ink);
+  color: #fff;
+  border-radius: 4px;
+  padding: 1rem 1.2rem;
+  margin-top: 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cost-total-label { font-size: 0.75rem; font-weight: 500; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.06em; }
+.cost-total-val { font-family: 'Fraunces', serif; font-size: 1.8rem; font-weight: 900; color: #fff; }
+
+.note-box {
+  background: rgba(200, 75, 26, 0.07);
+  border-left: 3px solid var(--accent);
+  padding: 0.7rem 0.9rem;
+  border-radius: 0 4px 4px 0;
+  margin-top: 0.8rem;
+  font-size: 0.73rem;
+  color: var(--ink2);
+}
+
+/* ─── ACCIONES SST ─── */
+.actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.action-card {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  animation: fadeUp 0.6s ease both;
+  transition: box-shadow 0.2s;
+}
+
+.action-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+
+.action-header {
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.action-icon { font-size: 1.3rem; }
+
+.action-title {
+  font-family: 'Fraunces', serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.action-body { background: var(--surface); padding: 0.9rem 1rem; }
+
+.action-body ul { list-style: none; }
+
+.action-body li {
+  font-size: 0.78rem;
+  color: var(--ink2);
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.action-body li:last-child { border-bottom: none; }
+
+.check {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.priority {
+  display: inline-block;
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 0.1rem 0.4rem;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.p-alta { background: rgba(200,75,26,0.12); color: var(--accent); }
+.p-media { background: rgba(224,122,26,0.12); color: var(--warn); }
+.p-baja { background: rgba(42,107,79,0.12); color: var(--accent2); }
+
+/* ─── TREND TABLE ─── */
+table { width: 100%; border-collapse: collapse; }
+th {
+  font-size: 0.67rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  padding: 0.5rem 0.7rem;
+  border-bottom: 2px solid var(--ink);
+  text-align: left;
+  background: var(--surface);
+}
+td {
+  padding: 0.45rem 0.7rem;
+  font-size: 0.78rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink2);
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface2); }
+
+.tag {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  border-radius: 2px;
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.tag-at { background: rgba(200,75,26,0.12); color: var(--accent); }
+.tag-eg { background: rgba(42,107,79,0.1); color: var(--accent2); }
+
+/* ─── FOOTER ─── */
+footer {
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+  margin-top: 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 900px) {
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .grid-2, .grid-3, .grid-2-1, .actions-grid { grid-template-columns: 1fr; }
+  .span2 { grid-column: span 1; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ══════════════ HEADER ══════════════ -->
+<div class="header">
+  <div>
+    <h1>Informe de Ausentismo<br>& Seguridad en el Trabajo</h1>
+    <div class="header-sub">Gestión de incapacidades · Enero — Octubre 2025 · 35 eventos registrados</div>
+  </div>
+  <div class="header-meta">
+    <div class="meta-badge">SST 2025</div>
+    <div class="meta-date">Generado: Feb 26, 2026</div>
+  </div>
+</div>
+
+<!-- ══════════════ KPIs ══════════════ -->
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="kpi-label">Total Eventos</div>
+    <div class="kpi-val">35</div>
+    <div class="kpi-note">Ene–Oct 2025</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Días Totales</div>
+    <div class="kpi-val">86</div>
+    <div class="kpi-note">Promedio 2.5 d/evento</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Trabajadores Afectados</div>
+    <div class="kpi-val">21</div>
+    <div class="kpi-note">De 35 registros únicos</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Días Asumidos Empresa</div>
+    <div class="kpi-val">60</div>
+    <div class="kpi-note">70% del total de días</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Accidentes de Trabajo</div>
+    <div class="kpi-val">1</div>
+    <div class="kpi-note">97% son Enf. General</div>
+  </div>
+</div>
+
+<!-- ══════════════ SECCIÓN 1: SEGMENTOS CORPORALES ══════════════ -->
+<div class="section-header">
+  <div class="section-num">01</div>
+  <div class="section-title">Segmentos Corporales Afectados</div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Afectación por Sistema / Región Corporal</div>
+    <div class="card-sub">Número de eventos por grupo diagnóstico (CIE-10)</div>
+    <div class="body-viz">
+      <div style="flex:1">
+        <div class="segment-bar">
+          <div class="seg-label">Sistema Respiratorio</div>
+          <div class="seg-track"><div class="seg-fill" style="width:77%;background:#c84b1a"><span class="seg-count">10 eventos · 26 días</span></div></div>
+        </div>
+        <div class="segment-bar">
+          <div class="seg-label">Tubo Digestivo</div>
+          <div class="seg-track"><div class="seg-fill" style="width:46%;background:#2a6b4f"><span class="seg-count">6 eventos · 9 días</span></div></div>
+        </div>
+        <div class="segment-bar">
+          <div class="seg-label">Sistema Osteomuscular</div>
+          <div class="seg-track"><div class="seg-fill" style="width:23%;background:#1a4a7a"><span class="seg-count">3 eventos · 6 días</span></div></div>
+        </div>
+        <div class="segment-bar">
+          <div class="seg-label">Piel / Tegumento</div>
+          <div class="seg-track"><div class="seg-fill" style="width:15%;background:#7a4a1a"><span class="seg-count">2 eventos · 10 días</span></div></div>
+        </div>
+        <div class="segment-bar">
+          <div class="seg-label">Ojos / Visión</div>
+          <div class="seg-track"><div class="seg-fill" style="width:15%;background:#5a3a8a"><span class="seg-count">2 eventos · 6 días</span></div></div>
+        </div>
+        <div class="segment-bar">
+          <div class="seg-label">Sistema Nervioso</div>
+          <div class="seg-track"><div class="seg-fill" style="width:15%;background:#3a7a5a"><span class="seg-count">2 eventos · 3 días</span></div></div>
+        </div>
+        <div class="segment-bar">
+          <div class="seg-label">Oído</div>
+          <div class="seg-track"><div class="seg-fill" style="width:7.7%;background:#8a6a3a"><span class="seg-count">1 evento · 2d</span></div></div>
+        </div>
+        <div class="segment-bar">
+          <div class="seg-label">Sistema Genitourinario</div>
+          <div class="seg-track"><div class="seg-fill" style="width:7.7%;background:#6a3a5a"><span class="seg-count">1 evento · 2d</span></div></div>
+        </div>
+        <div class="segment-bar">
+          <div class="seg-label">Traumas / Externos</div>
+          <div class="seg-track"><div class="seg-fill" style="width:7.7%;background:#4a4a4a"><span class="seg-count">1 evento · 5d</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Distribución Porcentual por Segmento</div>
+    <div class="card-sub">Basado en número de eventos</div>
+    <canvas id="chartSegmentos" height="230"></canvas>
+  </div>
+</div>
+
+<!-- ══════════════ SECCIÓN 2: DIAGNÓSTICOS MÁS FRECUENTES ══════════════ -->
+<div class="section-header">
+  <div class="section-num">02</div>
+  <div class="section-title">Diagnósticos más Frecuentes</div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Top Diagnósticos CIE-10</div>
+    <div class="card-sub">Frecuencia de aparición en el período</div>
+    <canvas id="chartDiag" height="200"></canvas>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Tendencia Mensual por Grupo</div>
+    <div class="card-sub">Evolución de los 3 principales grupos diagnósticos</div>
+    <canvas id="chartTendencia" height="200"></canvas>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:1.2rem;">
+  <div class="card-title">Detalle de Diagnósticos Registrados</div>
+  <div class="card-sub">Todos los eventos con código CIE-10</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Código CIE-10</th>
+        <th>Descripción</th>
+        <th>Grupo</th>
+        <th>Eventos</th>
+        <th>Días Totales</th>
+        <th>Días Prom.</th>
+        <th>Tipo</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><b>J00X</b></td><td>Rinofaringitis aguda (resfriado común)</td><td>Sistema Respiratorio</td><td>6</td><td>11</td><td>1.8</td><td><span class="tag tag-eg">EG</span></td></tr>
+      <tr><td><b>A083</b></td><td>Otras gastroenteritis / colitis virales</td><td>Infecciones Intestinales</td><td>6</td><td>9</td><td>1.5</td><td><span class="tag tag-eg">EG</span></td></tr>
+      <tr><td><b>M545</b></td><td>Lumbago no especificado</td><td>Osteomuscular</td><td>3</td><td>6</td><td>2.0</td><td><span class="tag tag-eg">EG</span></td></tr>
+      <tr><td><b>L050</b></td><td>Quiste pilonidal con absceso</td><td>Piel</td><td>2</td><td>10</td><td>5.0</td><td><span class="tag tag-eg">EG</span></td></tr>
+      <tr><td><b>J209</b></td><td>Bronquitis aguda no especificada</td><td>Sistema Respiratorio</td><td>1</td><td>3</td><td>3.0</td><td><span class="tag tag-eg">EG</span></td></tr>
+      <tr><td><b>J450</b></td><td>Asma predominantemente alérgica</td><td>Sistema Respiratorio</td><td>1</td><td>2</td><td>2.0</td><td><span class="tag tag-eg">EG</span></td></tr>
+      <tr><td><b>J029</b></td><td>Faringitis aguda no especificada</td><td>Sistema Respiratorio</td><td>1</td><td>2</td><td>2.0</td><td><span class="tag tag-eg">EG</span></td></tr>
+      <tr><td><b>J039</b></td><td>Amigdalitis aguda no especificada</td><td>Sistema Respiratorio</td><td>1</td><td>2</td><td>2.0</td><td><span class="tag tag-eg">EG</span></td></tr>
+      <tr><td><b>H580</b></td><td>Anomalías del campo visual</td><td>Enf. del Ojo</td><td>1</td><td>4</td><td>4.0</td><td><span class="tag tag-eg">EG</span></td></tr>
+      <tr><td><b>H179</b></td><td>Adherencias y cicatrices de córnea y conjuntiva</td><td>Enf. del Ojo</td><td>1</td><td>2</td><td>2.0</td><td><span class="tag tag-eg">EG</span></td></tr>
+      <tr><td><b>G243</b></td><td>Distonía idiopática de torción</td><td>Sist. Nervioso</td><td>1</td><td>2</td><td>2.0</td><td><span class="tag tag-eg">EG</span></td></tr>
+      <tr><td><b>G439</b></td><td>Migraña no especificada</td><td>Sist. Nervioso</td><td>1</td><td>1</td><td>1.0</td><td><span class="tag tag-eg">EG</span></td></tr>
+      <tr><td><b>H669</b></td><td>Otitis media no especificada</td><td>Enf. del Oído</td><td>1</td><td>2</td><td>2.0</td><td><span class="tag tag-eg">EG</span></td></tr>
+      <tr><td><b>M224</b></td><td>Condromalacia de rótula</td><td>Trastornos Art.</td><td>1</td><td>2</td><td>2.0</td><td><span class="tag tag-eg">EG</span></td></tr>
+      <tr><td><b>N390</b></td><td>Infección de vías urinarias</td><td>Genitourinario</td><td>1</td><td>2</td><td>2.0</td><td><span class="tag tag-eg">EG</span></td></tr>
+      <tr><td><b>A09X</b></td><td>Diarrea y gastroenteritis</td><td>Infec. Intestinales</td><td>1</td><td>2</td><td>2.0</td><td><span class="tag tag-eg">EG</span></td></tr>
+      <tr><td><b>S934</b></td><td>Esguince de tobillo</td><td>Traumas</td><td>1</td><td>5</td><td>5.0</td><td><span class="tag tag-at">AT</span></td></tr>
+      <tr><td><b>R074</b></td><td>Dolor torácico no especificado</td><td>No clasificados</td><td>1</td><td>1</td><td>1.0</td><td><span class="tag tag-eg">EG</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ══════════════ SECCIÓN 3: COSTO DE INCAPACIDADES ══════════════ -->
+<div class="section-header">
+  <div class="section-num">03</div>
+  <div class="section-title">Costo Total de las Incapacidades para la Empresa</div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Distribución de Días: Asegurados vs. Asumidos</div>
+    <div class="card-sub">Total 86 días de incapacidad — períodos Ene–Oct 2025</div>
+    <canvas id="chartCostos" height="190"></canvas>
+    <div class="note-box">
+      ⚠️ <strong>Nota sobre costos:</strong> El archivo no contiene datos de salario base completos (celdas vinculadas a hojas externas). Los costos estimados abajo usan un salario mínimo legal vigente 2025 de <strong>$1.423.500 COP/mes</strong> (≈ $47.450/día) como referencia de cálculo mínimo.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Estimación de Costos para la Empresa</div>
+    <div class="card-sub">Días asumidos empresa × salario mínimo referencial</div>
+
+    <div class="cost-breakdown">
+      <div class="cost-item">
+        <div class="cost-item-label">Días Asumidos EG</div>
+        <div class="cost-item-val">60</div>
+        <div class="cost-item-sub">Empresa paga primeros 3 días</div>
+      </div>
+      <div class="cost-item">
+        <div class="cost-item-label">Días Asumidos AT</div>
+        <div class="cost-item-val">2</div>
+        <div class="cost-item-sub">Primer día AT asume empresa</div>
+      </div>
+      <div class="cost-item">
+        <div class="cost-item-label">Costo Min. EG</div>
+        <div class="cost-item-val">$2.8M</div>
+        <div class="cost-item-sub">60 días × $47.450</div>
+      </div>
+      <div class="cost-item">
+        <div class="cost-item-label">Costo Min. AT</div>
+        <div class="cost-item-val">$95K</div>
+        <div class="cost-item-sub">2 días × $47.450</div>
+      </div>
+    </div>
+
+    <div class="cost-total">
+      <div>
+        <div class="cost-total-label">Costo Total Estimado Mínimo</div>
+        <div style="font-size:0.68rem;opacity:0.5;margin-top:0.2rem">Basado en SMMLV 2025 · Con salarios reales sería mayor</div>
+      </div>
+      <div class="cost-total-val">$2.94M</div>
+    </div>
+
+    <div class="note-box" style="border-color:var(--accent3);">
+      💡 <strong>Costo indirecto adicional:</strong> Productividad perdida, reemplazos y gestión administrativa representan entre 2x–4x el costo directo. <strong>Costo total real estimado: $5.9M – $11.8M COP.</strong>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:1.2rem;">
+  <div class="card-title">Costos por Grupo Diagnóstico</div>
+  <div class="card-sub">Distribución del costo estimado según días asumidos por la empresa</div>
+  <canvas id="chartCostoGrupo" height="100"></canvas>
+</div>
+
+<!-- ══════════════ SECCIÓN 4: ACCIONES DE MEJORA SST ══════════════ -->
+<div class="section-header">
+  <div class="section-num">04</div>
+  <div class="section-title">Acciones de Mejora e Intervención en SST</div>
+</div>
+
+<div class="actions-grid">
+  <div class="action-card">
+    <div class="action-header" style="background:#b03515;">
+      <div class="action-icon">🫁</div>
+      <div class="action-title">1. Control de Riesgos Respiratorios</div>
+    </div>
+    <div class="action-body">
+      <ul>
+        <li><span class="check" style="background:#c84b1a"></span>Implementar programa de vigilancia respiratoria para trabajadores expuestos a polvo, vapores o cambios de temperatura.<span class="priority p-alta">Alta</span></li>
+        <li><span class="check" style="background:#c84b1a"></span>Verificar ventilación adecuada en áreas de trabajo cerradas o con alta densidad de personal.<span class="priority p-alta">Alta</span></li>
+        <li><span class="check" style="background:#c84b1a"></span>Campañas de higiene respiratoria: lavado de manos, etiqueta de tos, uso de mascarillas en períodos pico.<span class="priority p-media">Media</span></li>
+        <li><span class="check" style="background:#c84b1a"></span>Vacunación anual contra influenza como beneficio corporativo.<span class="priority p-media">Media</span></li>
+        <li><span class="check" style="background:#c84b1a"></span>Monitorear concentración de partículas y calidad del aire en instalaciones.<span class="priority p-baja">Baja</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="action-card">
+    <div class="action-header" style="background:#1f5e43;">
+      <div class="action-icon">🦠</div>
+      <div class="action-title">2. Prevención de Infecciones Intestinales</div>
+    </div>
+    <div class="action-body">
+      <ul>
+        <li><span class="check" style="background:#2a6b4f"></span>Auditoría y mejora de condiciones sanitarias en comedores, cocinas y baños corporativos.<span class="priority p-alta">Alta</span></li>
+        <li><span class="check" style="background:#2a6b4f"></span>Reforzar protocolos de higiene en manipulación de alimentos y áreas comunes.<span class="priority p-alta">Alta</span></li>
+        <li><span class="check" style="background:#2a6b4f"></span>Capacitación en inocuidad alimentaria para personal de cocina o cafetería.<span class="priority p-media">Media</span></li>
+        <li><span class="check" style="background:#2a6b4f"></span>Instalación de dispensadores de alcohol gel en puntos estratégicos.<span class="priority p-baja">Baja</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="action-card">
+    <div class="action-header" style="background:#133a5e;">
+      <div class="action-icon">🦴</div>
+      <div class="action-title">3. Programa de Ergonomía y Prevención Osteomuscular</div>
+    </div>
+    <div class="action-body">
+      <ul>
+        <li><span class="check" style="background:#1a4a7a"></span>Realizar análisis ergonómico de los puestos de trabajo con mayor carga física.<span class="priority p-alta">Alta</span></li>
+        <li><span class="check" style="background:#1a4a7a"></span>Pausas activas obligatorias de 5–10 min cada 2 horas para cargos de oficina y operativos.<span class="priority p-alta">Alta</span></li>
+        <li><span class="check" style="background:#1a4a7a"></span>Capacitación en técnicas de levantamiento de cargas y posturas correctas.<span class="priority p-media">Media</span></li>
+        <li><span class="check" style="background:#1a4a7a"></span>Programa de ejercicio físico preventivo (gimnasia laboral) al menos 3 veces/semana.<span class="priority p-baja">Baja</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="action-card">
+    <div class="action-header" style="background:#5a3510;">
+      <div class="action-icon">🩺</div>
+      <div class="action-title">4. Gestión Integral de Ausentismo</div>
+    </div>
+    <div class="action-body">
+      <ul>
+        <li><span class="check" style="background:#7a4a1a"></span>Reintegro laboral progresivo con seguimiento médico para casos de ≥5 días de incapacidad.<span class="priority p-alta">Alta</span></li>
+        <li><span class="check" style="background:#7a4a1a"></span>Completar datos de salario base en el sistema para calcular costos reales por incapacidad.<span class="priority p-alta">Alta</span></li>
+        <li><span class="check" style="background:#7a4a1a"></span>Identificar y gestionar trabajadores reincidentes: 3 trabajadores con ≥3 eventos en el año.<span class="priority p-media">Media</span></li>
+        <li><span class="check" style="background:#7a4a1a"></span>Exámenes periódicos de salud ocupacional con enfoque en los 3 grupos patológicos prioritarios.<span class="priority p-media">Media</span></li>
+        <li><span class="check" style="background:#7a4a1a"></span>Construir indicador de Tasa de Ausentismo mensual y establecer metas de reducción.<span class="priority p-baja">Baja</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Gráfico resumen + mes tendencia -->
+<div class="grid-2-1">
+  <div class="card">
+    <div class="card-title">Evolución Mensual de Eventos e Incapacidades</div>
+    <div class="card-sub">Tendencia Ene–Oct 2025 — pico en Junio (20 días) y Abril (6 eventos)</div>
+    <canvas id="chartEvolucion" height="130"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-title">Índice de Ausentismo</div>
+    <div class="card-sub">Indicadores clave calculados</div>
+    <div style="display:flex;flex-direction:column;gap:0.7rem;margin-top:0.5rem;">
+      <div class="cost-item">
+        <div class="cost-item-label">Tasa de Frecuencia (IF)</div>
+        <div class="cost-item-val" style="font-size:1.1rem;">1.67 ev/mes</div>
+        <div class="cost-item-sub">35 eventos en 21 meses-trabajador</div>
+      </div>
+      <div class="cost-item">
+        <div class="cost-item-label">Promedio Días por Evento</div>
+        <div class="cost-item-val" style="font-size:1.1rem;">2.5 días</div>
+        <div class="cost-item-sub">86 días totales ÷ 35 eventos</div>
+      </div>
+      <div class="cost-item">
+        <div class="cost-item-label">Evento más Gravoso</div>
+        <div class="cost-item-val" style="font-size:1.1rem;">16 días</div>
+        <div class="cost-item-sub">Junio 2025 · Sin código registrado</div>
+      </div>
+      <div class="cost-item" style="background:rgba(200,75,26,0.07);">
+        <div class="cost-item-label">Trabajadores Reincidentes</div>
+        <div class="cost-item-val" style="font-size:1.1rem;color:var(--accent);">3</div>
+        <div class="cost-item-sub">Con 3 o más eventos en el año</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer>
+  <span>Informe SST 2025 · Generado a partir de: examen_trabajo.xlsx · 35 registros · 21 trabajadores</span>
+  <span>Metodología: CIE-10 · Normas colombianas de SST (Decreto 1072/2015 · Resolución 0312/2019)</span>
+</footer>
+
+</div><!-- /page -->
+
+<script>
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#8c8078';
+
+const COLORS = ['#c84b1a','#2a6b4f','#1a4a7a','#7a4a1a','#5a3a8a','#3a7a5a','#8a6a3a','#6a3a5a','#4a4a4a','#4a7a3a'];
+
+// 1. PIE — Segmentos corporales
+new Chart(document.getElementById('chartSegmentos'), {
+  type: 'pie',
+  data: {
+    labels: ['Sistema Respiratorio','Infec. Intestinales','Osteomuscular','Piel','Ojos','Sist. Nervioso','Oído','Genitourinario','Traumas','Otros'],
+    datasets: [{ data: [10,6,3,2,2,2,1,1,1,2], backgroundColor: COLORS, borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: {
+    plugins: {
+      legend: { position: 'right', labels: { font: { size: 10 }, padding: 8, boxWidth: 12, color: '#4a4340' } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed} eventos (${((ctx.parsed/30)*100).toFixed(0)}%)` } }
+    }
+  }
+});
+
+// 2. BAR — Diagnósticos CIE-10 frecuentes
+new Chart(document.getElementById('chartDiag'), {
+  type: 'bar',
+  data: {
+    labels: ['J00X\nResfriado','A083\nGastroenter.','M545\nLumbago','L050\nQ.Pilonidal','J209\nBronquitis','J450\nAsma','Otros diag.'],
+    datasets: [{
+      label: 'Eventos',
+      data: [6, 6, 3, 2, 1, 1, 6],
+      backgroundColor: COLORS,
+      borderRadius: 4,
+      borderWidth: 0,
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+      y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { stepSize: 1 } }
+    }
+  }
+});
+
+// 3. LINE — Tendencia mensual
+new Chart(document.getElementById('chartTendencia'), {
+  type: 'line',
+  data: {
+    labels: ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct'],
+    datasets: [
+      { label: 'Respiratorio', data: [0,0,1,2,3,1,0,3,2,0], borderColor:'#c84b1a', backgroundColor:'rgba(200,75,26,0.08)', tension:0.4, fill:true, pointRadius:3 },
+      { label: 'Intestinal',   data: [0,0,0,0,0,2,1,0,1,2], borderColor:'#2a6b4f', backgroundColor:'rgba(42,107,79,0.08)',  tension:0.4, fill:true, pointRadius:3 },
+      { label: 'Osteomuscular',data: [0,0,0,1,1,0,0,1,0,0], borderColor:'#1a4a7a', backgroundColor:'rgba(26,74,122,0.08)',  tension:0.4, fill:true, pointRadius:3 },
+    ]
+  },
+  options: {
+    plugins: { legend: { labels: { usePointStyle: true, font: { size: 10 }, padding: 10 } } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { stepSize: 1 } }
+    }
+  }
+});
+
+// 4. Doughnut — Costos días
+new Chart(document.getElementById('chartCostos'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Días asumidos empresa (60)','Días asegurados EPS (7)','Días sin dato (19)'],
+    datasets: [{
+      data: [60, 7, 19],
+      backgroundColor: ['#c84b1a','#2a6b4f','#d0c8bc'],
+      borderWidth: 3,
+      borderColor: '#fff',
+      hoverOffset: 6,
+    }]
+  },
+  options: {
+    cutout: '65%',
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 10 }, padding: 10, usePointStyle: true, boxWidth: 10, color: '#4a4340' } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed} días (${((ctx.parsed/86)*100).toFixed(0)}%)` } }
+    }
+  }
+});
+
+// 5. BAR — Costo por grupo
+new Chart(document.getElementById('chartCostoGrupo'), {
+  type: 'bar',
+  data: {
+    labels: ['Respiratorio','Infec. Intest.','Piel','Osteomuscular','Traumas','Ojos','Sist. Nervioso','Oído','Genitourin.','Sin código'],
+    datasets: [{
+      label: 'Días asumidos empresa',
+      data: [16, 7, 6, 6, 2, 5, 3, 2, 2, 2],
+      backgroundColor: COLORS.map(c => c + 'dd'),
+      borderWidth: 0,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    indexAxis: 'x',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 9 } } },
+      y: { grid: { color: 'rgba(0,0,0,0.05)' }, title: { display: true, text: 'Días asumidos', font: { size: 10 } } }
+    }
+  }
+});
+
+// 6. Combo — Evolución mensual
+new Chart(document.getElementById('chartEvolucion'), {
+  type: 'bar',
+  data: {
+    labels: ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct'],
+    datasets: [
+      {
+        label: 'Eventos',
+        data: [1,2,3,6,4,4,1,5,5,4],
+        backgroundColor: 'rgba(200,75,26,0.15)',
+        borderColor: '#c84b1a',
+        borderWidth: 2,
+        borderRadius: 4,
+        yAxisID: 'y',
+      },
+      {
+        label: 'Días Incapacidad',
+        type: 'line',
+        data: [5,2,14,11,6,20,1,10,10,7],
+        borderColor: '#1a4a7a',
+        backgroundColor: 'rgba(26,74,122,0.08)',
+        borderWidth: 2.5,
+        tension: 0.4,
+        pointRadius: 4,
+        fill: true,
+        yAxisID: 'y2',
+      }
+    ]
+  },
+  options: {
+    interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { labels: { usePointStyle: true, font: { size: 10 }, padding: 12, color: '#4a4340' } } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { stepSize: 1 }, title: { display: true, text: 'Eventos', font: { size: 9 } } },
+      y2: { position: 'right', grid: { display: false }, title: { display: true, text: 'Días', font: { size: 9 } } }
+    }
+  }
+});
+</script>
+</body>
+</html>
